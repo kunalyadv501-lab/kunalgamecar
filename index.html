@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Car Racing Game</title>
+  <style>
+    body { margin:0; overflow:hidden; background:#000; text-align:center; }
+    canvas { display:block; margin:0 auto; background:#000; }
+    #score { 
+      position:absolute; top:10px; left:10px; 
+      color:white; font-family:Arial; font-size:24px; 
+    }
+    h1 { color:white; font-family:Arial; margin-top:20px; }
+  </style>
+</head>
+<body>
+
+<h1>My Car Racing Game</h1>
+<div id="score">Score: 0</div>
+<canvas id="gameCanvas" width="800" height="600"></canvas>
+
+<script>
+  let canvas = document.getElementById("gameCanvas");
+  let ctx = canvas.getContext("2d");
+  let scoreDiv = document.getElementById("score");
+
+  // Images
+  let road = new Image();
+  road.src = "images/road.png";
+  let car = new Image();
+  car.src = "images/car.png";
+  let obstacleImg = new Image();
+  obstacleImg.src = "images/obstacle.png";
+
+  // Car position
+  let carX = canvas.width/2 - 25;
+  let carY = canvas.height - 120;
+
+  // Road movement
+  let roadY = 0;
+  let roadSpeed = 5;
+
+  // Obstacles
+  let obstacles = [];
+  let obstacleSpeed = 5;
+
+  // Score
+  let score = 0;
+
+  // Create random obstacles
+  function createObstacle() {
+    let obsX = Math.random() * (canvas.width - 50);
+    obstacles.push({x: obsX, y:-100, width:50, height:100});
+  }
+
+  // Draw everything
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // Move road
+    roadY += roadSpeed;
+    if(roadY >= canvas.height) roadY = 0;
+    ctx.drawImage(road, 0, roadY, canvas.width, canvas.height);
+    ctx.drawImage(road, 0, roadY - canvas.height, canvas.width, canvas.height);
+
+    // Draw car
+    ctx.drawImage(car, carX, carY, 50, 100);
+
+    // Draw and move obstacles
+    for(let i=0;i<obstacles.length;i++){
+      obstacles[i].y += obstacleSpeed;
+      ctx.drawImage(obstacleImg, obstacles[i].x, obstacles[i].y, obstacles[i].width, obstacles[i].height);
+
+      // Collision check
+      if(carX < obstacles[i].x + obstacles[i].width &&
+         carX + 50 > obstacles[i].x &&
+         carY < obstacles[i].y + obstacles[i].height &&
+         carY + 100 > obstacles[i].y){
+        alert("Game Over! Score: " + score);
+        document.location.reload();
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  // Car movement
+  document.addEventListener("keydown", function(e){
+    if(e.key === "ArrowLeft" && carX > 0) carX -= 10;
+    if(e.key === "ArrowRight" && carX < canvas.width - 50) carX += 10;
+  });
+
+  // Score update
+  setInterval(()=>{
+    score++;
+    scoreDiv.innerText = "Score: " + score;
+  },1000);
+
+  // Create obstacles every 2 sec
+  setInterval(createObstacle,2000);
+</script>
+
+</body>
+</html>
